@@ -1,0 +1,281 @@
+%% Language, typography, and academic color palette
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+\usepackage{etoolbox}
+\usepackage{calc}
+\usepackage{needspace}
+
+%% Understated academic color palette (harmonized with article-template)
+\definecolor{LinkColor}{HTML}{1A4B7C}
+\definecolor{CiteColor}{HTML}{1F6F54}
+\definecolor{UrlColor}{HTML}{7A2E3A}
+\colorlet{AccentColor}{LinkColor}
+\colorlet{RuleColor}{black!25}
+\colorlet{MutedText}{black!62}
+\definecolor{TintBg}{HTML}{F5F7FA}
+\definecolor{NoteBg}{HTML}{F8F8F6}
+
+%% Fallback defaults for optional book metadata
+\providecommand{\docrunningtitle}{\doctitlestring}
+\providecommand{\docyear}{\the\year}
+
+%% Leading and table row spacing
+\linespread{1.12}
+\renewcommand{\arraystretch}{1.18}
+
+%% Kaobook-inspired wide-margin A4 page geometry (167mm visual grid)
+\usepackage[
+  paper=a4paper,
+  twoside=false,
+  bindingoffset=0mm,
+  left=23mm,
+  textwidth=112mm,
+  marginparsep=7mm,
+  marginparwidth=48mm,
+  top=27mm,
+  bottom=27mm,
+  headheight=16pt,
+  headsep=9mm,
+  footskip=12mm,
+  heightrounded,
+]{geometry}
+
+\setlength{\marginparpush}{8pt}
+
+%% Marginalia support via sidenotes + marginfix
+\usepackage[oneside]{sidenotes}
+\usepackage{marginfix}
+
+\providecommand*{\marginfont}{}
+\renewcommand*{\marginfont}{%
+  \normalfont\footnotesize\RaggedRight\color{black!80}\linespread{1.05}\selectfont
+}
+
+\makeatletter
+\ExplSyntaxOn
+\RenewDocumentCommand \@sidenotes@thesidenotemark { m }
+  {
+    \leavevmode
+    \ifhmode
+      \edef \@x@sf {\the \spacefactor }
+      \nobreak
+    \fi
+    \hbox {\@textsuperscript {\normalfont\sffamily\bfseries\color{LinkColor}#1}}
+    \ifhmode
+      \spacefactor \@x@sf
+    \fi
+    \relax
+  }
+\RenewDocumentCommand \sidenotetext { o o +m }
+  {
+    \IfNoValueOrEmptyTF{#1}
+      {
+        \@sidenotes@placemarginal{#2}{%
+          \marginfont
+          \textsuperscript{\normalfont\sffamily\bfseries\color{LinkColor}\thesidenote}~#3%
+        }
+        \refstepcounter{sidenote}
+      }
+      {
+        \@sidenotes@placemarginal{#2}{%
+          \marginfont
+          \textsuperscript{\normalfont\sffamily\bfseries\color{LinkColor}#1}~#3%
+        }
+      }
+  }
+\ExplSyntaxOff
+\makeatother
+
+%% Unnumbered margin note in matching kaobook typography
+\NewDocumentCommand{\kaomarginnote}{O{0pt} +m}{%
+  \ifdim#1=0pt\relax
+    \marginpar{\marginfont #2}%
+  \else
+    \marginnote{\marginfont #2}[#1]%
+  \fi
+}
+
+%% Dynamic layout switching between wide (167mm) and margin (112mm + 48mm)
+\newif\ifkaowidelayout
+\kaowidelayoutfalse
+
+\makeatletter
+\NewDocumentCommand{\pagelayout}{m}{%
+  \ifstrequal{#1}{wide}{%
+    \newgeometry{
+      bindingoffset=0mm,
+      left=23mm,
+      textwidth=167mm,
+      marginparsep=0mm,
+      marginparwidth=0mm,
+      top=27mm,
+      bottom=27mm,
+      headheight=16pt,
+      headsep=9mm,
+      footskip=12mm,
+      heightrounded,
+    }%
+    \kaowidelayouttrue
+    \KOMAoptions{headwidth=text, footwidth=text}%
+    \ifdefined\@sidenotes@extrawidth
+      \setlength{\@sidenotes@extrawidth}{0pt}%
+    \fi
+  }{%
+    \ifstrequal{#1}{margin}{%
+      \restoregeometry
+      \kaowidelayoutfalse
+      \KOMAoptions{headwidth=textwithmarginpar, footwidth=textwithmarginpar}%
+      \ifdefined\@sidenotes@extrawidth
+        \setlength{\@sidenotes@extrawidth}{\dimexpr\marginparwidth+\marginparsep\relax}%
+      \fi
+    }{%
+      \PackageError{layout}{Unknown page layout `#1'}{Use `wide' or `margin'.}%
+    }%
+  }%
+}
+
+%% Full-width environment spanning text + marginpar in margin layout
+\NewDocumentEnvironment{fullwidth}{}{%
+  \begin{autoadjustwidth}{}{-\@sidenotes@extrawidth}%
+}{%
+  \end{autoadjustwidth}%
+}
+\makeatother
+
+%% Running headers and footers via scrlayer-scrpage
+\usepackage[automark, headsepline=0.4pt]{scrlayer-scrpage}
+\KOMAoptions{headwidth=textwithmarginpar, footwidth=textwithmarginpar}
+\clearpairofpagestyles
+\setkomafont{pageheadfoot}{\normalfont\sffamily\footnotesize\color{MutedText}}
+\setkomafont{pagenumber}{\normalfont\sffamily\small\bfseries\color{black!75}}
+\setkomafont{headsepline}{\color{RuleColor}}
+\renewcommand*{\chaptermarkformat}{\thechapter\enskip}
+\renewcommand*{\sectionmarkformat}{\thesection\enskip}
+
+\ihead{\headmark}
+\ohead{\pagemark}
+\ifoot[]{\scriptsize\sffamily\color{black!45}\docauthor}
+\ofoot[\pagemark]{\scriptsize\sffamily\color{black!45}\docrunningtitle}
+
+%% Native KOMA-Script kaobook-style headings
+\setkomafont{disposition}{\sffamily\bfseries}
+\setkomafont{chapter}{\Huge}
+\setkomafont{section}{\Large}
+\setkomafont{subsection}{\large}
+\setkomafont{subsubsection}{\normalsize}
+\setcounter{secnumdepth}{\subsectionnumdepth}
+
+\renewcommand*{\chapterformat}{\thechapter}
+\RedeclareSectionCommand[
+  beforeskip=0pt,
+  afterskip=1.8\baselineskip,
+]{chapter}
+
+\makeatletter
+\renewcommand*{\chapterlinesformat}[3]{%
+  \begin{autoadjustwidth}{}{-\@sidenotes@extrawidth}%
+    \ifstrempty{#2}{}{%
+      \noindent\textcolor{LinkColor!75}{\rule{\linewidth}{0.8pt}}\par\nobreak
+      \vspace{0.55\baselineskip}%
+    }%
+    \ifkaowidelayout
+      \ifstrempty{#2}{}{%
+        {\normalfont\sffamily\footnotesize\bfseries\color{LinkColor}\MakeUppercase{Chapter~#2}}\par\nobreak
+        \vspace{0.2\baselineskip}%
+      }%
+      {\raggedright\interlinepenalty\@M #3\par\nobreak}%
+    \else
+      \ifstrempty{#2}{%
+        {\raggedright\interlinepenalty\@M #3\par\nobreak}%
+      }{%
+        \noindent
+        \begin{minipage}[b]{\dimexpr\linewidth-\marginparwidth-\marginparsep\relax}%
+          \raggedright\interlinepenalty\@M #3%
+        \end{minipage}%
+        \hfill
+        \begin{minipage}[b]{\marginparwidth}%
+          \raggedleft
+          {\normalfont\sffamily\scriptsize\bfseries\color{MutedText}\MakeUppercase{Chapter}}\\[2pt]%
+          {\normalfont\sffamily\bfseries\fontsize{36}{38}\selectfont\color{LinkColor}#2}%
+        \end{minipage}\par\nobreak%
+      }%
+    \fi
+    \vspace{0.55\baselineskip}%
+    \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par\nobreak
+  \end{autoadjustwidth}%
+}
+\makeatother
+
+%% Backward-compatible unnumbered chapter macro
+\newcommand{\chapternotnumbered}[1]{\addchap{#1}}
+
+%% Per-chapter margin table of contents via etoc
+\usepackage{etoc}
+
+\NewDocumentCommand{\margintoc}{O{0pt}}{%
+  \ifkaowidelayout\else
+    \marginnote{%
+      \begingroup
+        \setlength{\parindent}{0pt}%
+        \hypersetup{hidelinks}%
+        \etocsetnexttocdepth{section}%
+        \etocsettocstyle{%
+          \noindent{\normalfont\sffamily\scriptsize\bfseries\color{MutedText}\MakeUppercase{Contents}}\par\nobreak
+          \vspace{2pt}%
+          \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par\nobreak
+          \vspace{4pt}%
+        }{%
+          \par\vspace{2pt}%
+        }%
+        \etocsetstyle{section}{}{}{%
+          \noindent
+          \parbox[t]{1.8em}{\normalfont\sffamily\bfseries\footnotesize\color{LinkColor}\etocnumber}%
+          \parbox[t]{\dimexpr\linewidth-1.8em\relax}{%
+            \RaggedRight\footnotesize\color{black!80}\etocname\hfill\textcolor{MutedText}{\etocpage}%
+          }\par\vspace{2.5pt}%
+        }{}%
+        \localtableofcontents
+      \endgroup
+    }[#1]%
+  \fi
+}
+
+%% Optional chapter summary paragraph
+\NewDocumentCommand{\chapterabstract}{+m}{%
+  \begingroup
+    \setlength{\parindent}{0pt}%
+    \small\color{black!80}%
+    \noindent #1\par
+    \vspace{0.4\baselineskip}%
+    \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par
+    \vspace{0.8\baselineskip}%
+  \endgroup
+}
+
+%% Main table of contents styling via KOMA-Script native entries
+\setcounter{tocdepth}{\subsectiontocdepth}
+\DeclareTOCStyleEntry[
+  beforeskip=0.7\baselineskip,
+  entryformat=\sffamily\bfseries\color{black!90},
+  pagenumberformat=\sffamily\bfseries\color{LinkColor},
+]{tocline}{chapter}
+\DeclareTOCStyleEntry[
+  beforeskip=0.15\baselineskip,
+  entryformat=\normalfont,
+  pagenumberformat=\normalfont\sffamily\small\color{MutedText},
+]{tocline}{section}
+\DeclareTOCStyleEntry[
+  beforeskip=0.05\baselineskip,
+  entryformat=\footnotesize\color{MutedText},
+  pagenumberformat=\footnotesize\sffamily\color{MutedText},
+]{tocline}{subsection}
+
+\newcommand{\makecontents}{%
+  \begingroup
+    \hypersetup{hidelinks}%
+    \tableofcontents
+  \endgroup
+}

@@ -1,0 +1,89 @@
+\chapter{Layout and Typography}
+\label{chap:layout}
+\margintoc
+
+\chapterabstract{%
+  This chapter describes the A4 single-sided page geometry, the dynamic switching between \texttt{margin} and \texttt{wide} layouts, the Palatino/Cabin font pairing, the semantic color palette, and the marginalia and navigation macros defined in \filebox{preamble/layout.tex}.%
+}
+
+\section{Page geometry and dynamic layouts}
+\label{sec:page-geometry}
+
+The template targets A4 paper ($210\,\mathrm{mm} \times 297\,\mathrm{mm}$) in single-sided mode (\texttt{twoside=false}, \texttt{open=any}) with symmetric 23\,mm left and 20\,mm right margins around an invariant 167\,mm horizontal visual grid.
+Because the total horizontal span never changes, chapter rules, running headers, and full-width floats align identically across every page of the book.
+
+Two page geometries are available and can be switched at any chapter or section boundary via \custommacro{\pagelayout{margin}} and \custommacro{\pagelayout{wide}} (see \Cref{tab:geometry}).
+Inside \texttt{margin} mode, you can also span both the text column and the outer margin temporarily using the \texttt{fullwidth} environment (or the starred float environments \texttt{figure*} and \texttt{table*}).
+
+\begin{table*}[!ht]
+  \centering
+  \caption{Comparison of the \texttt{margin} and \texttt{wide} page geometries.}
+  \label{tab:geometry}
+  \begin{tabular}{@{}l L{0.35\linewidth} L{0.35\linewidth}@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Margin (\texttt{\textbackslash pagelayout\{margin\}})} & \textbf{Wide (\texttt{\textbackslash pagelayout\{wide\}})} \\
+    \midrule
+    Text width & 112\,mm main prose column & 167\,mm full-width column \\
+    Gutter \& margin column & 7\,mm \macro{\marginparsep}, 48\,mm \macro{\marginparwidth} & 0\,mm (margin column disabled) \\
+    Vertical margins & 27\,mm top/bottom, 9\,mm \macro{\headsep}, 12\,mm \macro{\footskip} & Identical (27\,mm top/bottom) \\
+    Header/footer span & \texttt{textwithmarginpar} (167\,mm) & \texttt{text} (167\,mm) \\
+    Intended sections & Introduction, main chapters, appendices & Title, copyright, preface, TOC, references \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Typography and semantic color palette}
+\label{sec:typography-colors}
+
+Typography is configured in \filebox{preamble/font.tex}, \filebox{preamble/layout.tex}, and \filebox{preamble/enumitem.tex} to balance long-form readability with crisp mathematical notation:
+\begin{itemize}
+  \item \textbf{Body and math:} 11\,pt Palatino via \package{newpxtext} and \package{newpxmath} (with \texttt{amsthm} integration), set at \verb|\linespread{1.12}| and half-line paragraph spacing (\texttt{parskip=half}).
+  \item \textbf{Headings:} Humanist sans-serif \package{cabin} (\texttt{scale=0.95}) for all KOMA-Script \texttt{disposition} elements (chapter titles, section headings, caption labels, and theorem headers).
+  \item \textbf{Calligraphic math and micro-typography:} \package{eucal} replaces standard \macro{\mathcal} with Euler calligraphic glyphs, while \package{microtype} enables optical margin protrusion and font expansion.
+  \item \textbf{Lists:} \package{enumitem} sets compact vertical spacing (\texttt{0.4\textbackslash baselineskip} top/bottom, \texttt{0.15\textbackslash baselineskip} between items, and zero \texttt{parsep}).
+\end{itemize}
+
+All interactive and structural accents draw from a restrained semantic palette defined in \filebox{preamble/layout.tex} (see \Cref{tab:palette}).
+
+\begin{table*}[!ht]
+  \centering
+  \caption{Semantic color palette defined in \filebox{preamble/layout.tex}.}
+  \label{tab:palette}
+  \begin{tabular}{@{}l c l L{0.44\linewidth}@{}}
+    \toprule
+    \textbf{Color name} & \textbf{Swatch} & \textbf{Definition} & \textbf{Role} \\
+    \midrule
+    \texttt{LinkColor} & \textcolor{LinkColor}{\rule{1.8em}{0.8em}} & \texttt{\#1A4B7C} & Internal links, chapter rules, theorem accents, sidenote marks \\
+    \texttt{CiteColor} & \textcolor{CiteColor}{\rule{1.8em}{0.8em}} & \texttt{\#1F6F54} & Bibliography citation links \\
+    \texttt{UrlColor}  & \textcolor{UrlColor}{\rule{1.8em}{0.8em}}  & \texttt{\#7A2E3A} & External URLs and package links \\
+    \texttt{RuleColor} & \textcolor{RuleColor}{\rule{1.8em}{0.8em}} & \texttt{black!25} & Horizontal dividers and header rules \\
+    \texttt{MutedText} & \textcolor{MutedText}{\rule{1.8em}{0.8em}} & \texttt{black!62} & Running headers, subtitles, and secondary TOC entries \\
+    \texttt{TintBg}    & \textcolor{TintBg}{\rule{1.8em}{0.8em}}    & \texttt{\#F5F7FA} & Theorem and \texttt{kaobox} background tint \\
+    \texttt{NoteBg}    & \textcolor{NoteBg}{\rule{1.8em}{0.8em}}    & \texttt{\#F8F8F6} & Definition environment background tint \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Marginalia and chapter navigation}
+\label{sec:marginalia-navigation}
+
+In \texttt{margin} layout, the 48\,mm outer column hosts four complementary devices:
+\begin{enumerate}
+  \item \textbf{Numbered sidenotes:} \custommacro{\sidenote{...}} places a colored superscript mark in the text and typesets the corresponding note in 8\,pt ragged-right Palatino in the margin.\sidenote{Sidenotes replace traditional bottom-of-page footnotes so commentary stays aligned with the sentence it explains.}
+  \item \textbf{Unnumbered margin notes:} \custommacro{\kaomarginnote[offset]{...}} inserts a free-standing margin note without a counter.\kaomarginnote{An unnumbered note placed via \texttt{\textbackslash kaomarginnote}. Pass an optional vertical offset (e.g.\ \texttt{[-1\textbackslash baselineskip]}) when fine-tuning alignment.}
+  \item \textbf{Per-chapter margin TOC:} Calling \custommacro{\margintoc[offset]} immediately after \macro{\chapter} uses \package{etoc} to render a local section-level table of contents in the margin.
+  \item \textbf{Margin floats and citations:} \texttt{marginfigure}, \texttt{margintable}, and \custommacro{\sidecite} (covered in \Cref{chap:floats-citations}).
+\end{enumerate}
+
+Unnumbered frontmatter or introductory chapters can be created with \custommacro{\chapternotnumbered{Title}} (an alias for KOMA-Script's \macro{\addchap}), while \custommacro{\chapterabstract{...}} typesets a compact summary block right below the chapter rule.
+Running headers and footers are managed by \package{scrlayer-scrpage}, showing the current chapter/section mark on the inner header, the page number on the outer header, and \macro{\docauthor} / \macro{\docrunningtitle} in the footer.
+
+\begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}
+\chapter{Chapter Title}
+\label{chap:my-chapter}
+\margintoc
+
+\chapterabstract{%
+  A concise overview of the chapter's main topics and results.%
+}
+\end{tcblisting}

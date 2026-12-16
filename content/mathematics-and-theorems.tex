@@ -1,0 +1,111 @@
+\chapter{Mathematics and Theorems}
+\label{chap:mathematics}
+\margintoc
+
+\chapterabstract{%
+  This chapter showcases the theorem environments and editorial callouts in \filebox{preamble/envs.tex}, clever cross-references in \filebox{preamble/reference.tex}, math declaration helpers in \filebox{preamble/math.tex}, and \package{memoize}-cached commutative diagrams in \filebox{preamble/tikz.tex}.%
+}
+
+\section{Theorem environments and callouts}
+\label{sec:theorem-envs}
+
+Mathematical statements are built on \package{keytheorems}~\cite{keytheorems} and \package{tcolorbox}, grouped into three visual styles:
+\begin{itemize}
+  \item \textbf{\texttt{kao-theorem}:} Breakable light-blue tinted frame (\texttt{TintBg}) with a 2\,pt \texttt{LinkColor} left border and italic body text. Used for \texttt{theorem}, \texttt{lemma}, \texttt{proposition}, and \texttt{corollary}.
+  \item \textbf{\texttt{kao-definition}:} Breakable warm-neutral frame (\texttt{NoteBg}) with a 1.5\,pt gray left border and upright body text. Used for \texttt{definition}.
+  \item \textbf{\texttt{kao-remark}:} Unboxed upright blocks for \texttt{example}, \texttt{remark}, and \texttt{question}, all ending with a lozenge ($\lozenge$).
+\end{itemize}
+All environments share a single per-chapter counter (\texttt{1.1}, \texttt{1.2}, \dots) and provide unnumbered starred variants (e.g.\ \texttt{theorem*}).
+The standard \texttt{proof} environment is patched to use the sans-serif disposition font for its heading.
+
+\begin{definition}[Contraction Mapping]
+\label{def:contraction}
+  Let $(X, d)$ be a metric space. A map $T \colon X \to X$ is a \emph{contraction} if there exists $q \in [0, 1)$ such that $d(T(x), T(y)) \le q\, d(x, y)$ for all $x, y \in X$.
+\end{definition}
+
+\begin{theorem}[Banach Fixed-Point Theorem]
+\label{thm:banach}
+  Every contraction $T$ on a non-empty complete metric space $(X, d)$ admits a unique fixed point $x^* \in X$.
+\end{theorem}
+
+\begin{proof}
+  Pick any $x_0 \in X$ and set $x_{n+1} = T(x_n)$. Since $d(x_{n+1}, x_n) \le q^n d(x_1, x_0)$ with $q < 1$, the sequence $(x_n)$ is Cauchy and converges to a unique $x^* = T(x^*)$.
+\end{proof}
+
+\begin{corollary*}
+  For every $x_0 \in X$, the error after $n$ iterates satisfies $d(x_n, x^*) \le \frac{q^n}{1 - q}\, d(x_1, x_0)$.
+\end{corollary*}
+
+\begin{remark}
+  Unboxed upright environments remain unboxed for visual contrast and automatically terminate with a lozenge symbol.
+\end{remark}
+
+New theorem-like environments can be defined with \custommacro{\newtheoremalias}, which automatically creates both the numbered and starred environments and registers singular/plural names for \package{zref-clever}:
+\begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}
+\theoremstyle{kao-theorem}
+\newtheoremalias{conjecture}{Conjecture}
+\newtheoremalias{hypothesis}{Hypothesis}[][hypothesis][hypotheses][Hypothesis][Hypotheses]
+\end{tcblisting}
+
+For editorial notes, checklists, or migration prompts, use the breakable \texttt{kaobox} environment:
+
+\begin{kaobox}[Editorial Callout]
+  Use \texttt{\textbackslash begin\{kaobox\}[Title] ... \textbackslash end\{kaobox\}} for highlighted takeaways.
+  During drafting, \verb|\todo{note}| places a red margin reminder (or an inline note in \texttt{wide} layout) and emits a compile-time warning so unfinished items are never overlooked.
+\end{kaobox}
+
+\section{Smart cross-referencing}
+\label{sec:cross-refs}
+
+Cross-references use \package{zref-clever} (with \texttt{noabbrev} enabled) via \custommacro{\cref} and \custommacro{\Cref}.
+Multiple labels can be passed in a single call—for instance, \Cref{def:contraction,thm:banach} are referenced with \verb|\Cref{def:contraction,thm:banach}|, while \cref{eq:simplicial} uses \verb|\cref{eq:simplicial}|.
+Equations, figures, tables, and theorems are all numbered per chapter.
+
+\section{Math macro helpers}
+\label{sec:math-macros}
+
+The \filebox{preamble/math.tex} module provides batch-declaration helpers (see \Cref{tab:math-helpers}) alongside spacing and arrow utilities:
+\begin{itemize}
+  \item \custommacro{\quotient[raise][kern]{num}{den}} renders slanted quotients with tunable vertical shift and kerning, such as $\quotient{G}{N}$ or $\quotient[0.25][2.0]{A}{B}$.
+  \item \custommacro{\raisemath} and \custommacro{\scalemath} adjust vertical alignment and scale across all math styles; \package{delimset} provides extensible delimiters such as \verb|\brk{x}|.
+  \item \custommacro{\doublestack}, \custommacro{\triplestack}, and \custommacro{\quadrustack}—with shortcuts such as \custommacro{\doublerightarrows}, \custommacro{\triplerightarrows}, \custommacro{\quadrurightarrows}, and \custommacro{\doubleleftarrows}—typeset stacked morphisms cleanly:
+\end{itemize}
+
+\begin{equation}
+\label{eq:simplicial}
+  X_3 \quadrurightarrows X_2 \triplerightarrows X_1 \doublerightarrows X_0
+  \qquad\text{and}\qquad
+  \quotient{X}{\sim} \cong \operatorname{colim} \brk{X_\bullet}.
+\end{equation}
+
+\begin{table*}[!ht]
+  \centering
+  \caption{Batch math macro declaration helpers in \filebox{preamble/math.tex}.}
+  \label{tab:math-helpers}
+  \begin{tabular}{@{}l l l l@{}}
+    \toprule
+    \textbf{Helper} & \textbf{Example call} & \textbf{Defined macro} & \textbf{Rendered output} \\
+    \midrule
+    \custommacro{\DeclareOps}     & \verb|\DeclareOps{Hom}|       & \verb|\Hom|   & $\operatorname{Hom}$ \\
+    \custommacro{\DeclareLimits}  & \verb|\DeclareLimits{colim}|  & \verb|\colim| & $\operatorname*{colim}$ \\
+    \custommacro{\DeclareCats}    & \verb|\DeclareCats{Set}|      & \verb|\Set|   & $\mathcat{Set}$ \\
+    \custommacro{\DeclareTexts}   & \verb|\DeclareTexts{Spec}|    & \verb|\Spec|  & $\mathrm{Spec}$ \\
+    \custommacro{\DeclareBbs}     & \verb|\DeclareBbs{R}|         & \verb|\R|     & $\mathbb{R}$ \\
+    \custommacro{\DeclareCals}    & \verb|\DeclareCals{C}|        & \verb|\CC|    & $\mathcal{C}$ \\
+    \custommacro{\DeclareFraks}   & \verb|\DeclareFraks{p}|       & \verb|\pp|    & $\mathfrak{p}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Commutative diagrams and memoize caching}
+\label{sec:tikz-diagrams}
+
+\filebox{preamble/tikz.tex} loads \package{tikz}, \package{quiver} (for \texttt{tikzcd} diagrams exported from the quiver editor), and \package{memoize} to cache compiled diagrams in \dirbox{.aux/memoize/} using pure-\TeX\ extraction:
+\[
+  \begin{tikzcd}[column sep=large, row sep=large]
+    A \arrow[r, "f"] \arrow[d, "g"'] & B \arrow[d, "h"] \\
+    C \arrow[r, "k"'] & D
+  \end{tikzcd}
+\]
+Once cached, unchanged diagrams are reused across compilations without re-executing TikZ.
+If your book contains no diagrams, comment out \verb|\input{preamble/tikz.tex}| in \filebox{preamble/main.tex} to speed up builds.

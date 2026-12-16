@@ -1,0 +1,122 @@
+\chapter{Usage and Customization}
+\label{chap:usage}
+\margintoc
+
+\chapterabstract{%
+  This chapter explains how to initialize a new book project, configure metadata, structure chapters, customize styles and macros, and deploy the compiled PDF via GitHub Actions.%
+}
+
+\section{Getting started and building}
+\label{sec:getting-started}
+
+\paragraph{Prerequisites.}
+You need a modern \TeX\ distribution (TeX~Live or MacTeX) providing \texttt{pdflatex}, \texttt{biber}, and \texttt{latexmk}.
+If you include Inkscape \filebox{.svg} figures in \dirbox{figures/inkscape/}, ensure \texttt{inkscape} is available on your \texttt{PATH}.
+
+\paragraph{Initialize a project.}
+Create a new book repository using \texttt{sync-template} or by cloning directly from GitHub:
+\begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}
+sync-template init gh:XXCC-Unicorn-Press/book-template my-book
+# or:
+git clone --depth 1 https://github.com/XXCC-Unicorn-Press/book-template.git my-book
+\end{tcblisting}
+After creating the repository, run \verb|pre-commit install| once to activate the local Git hooks.
+
+\paragraph{Compile and clean.}
+Run \verb|latexmk| in the project root to build \filebox{main.pdf}.
+All intermediate files (\filebox{.aux}, \filebox{.log}, \filebox{.bbl}, and \package{memoize} caches under \dirbox{.aux/memoize/}) are isolated inside \dirbox{.aux/}.
+Use \verb|latexmk -c| to remove auxiliary files while keeping \filebox{main.pdf}, or \verb|latexmk -C| to also remove \filebox{main.pdf}.
+\Cref{tab:project-structure} summarizes the repository layout.
+
+\begin{table*}[!ht]
+  \centering
+  \caption{Project directory and module overview.}
+  \label{tab:project-structure}
+  \begin{tabular}{@{}l L{0.58\linewidth}@{}}
+    \toprule
+    \textbf{Path} & \textbf{Purpose} \\
+    \midrule
+    \filebox{main.tex} & Document root: loads \filebox{preamble/main.tex} and includes frontmatter, chapters, and references \\
+    \dirbox{preamble/} & Modular configuration: \filebox{meta.tex}, \filebox{math.tex}, \filebox{tikz.tex}, \filebox{font.tex}, \filebox{layout.tex}, \filebox{enumitem.tex}, \filebox{floats.tex}, \filebox{citation.tex}, \filebox{reference.tex}, \filebox{envs.tex}, \filebox{custom.tex} \\
+    \dirbox{frontmatter/} & \filebox{title.tex}, \filebox{copyright.tex}, and \filebox{preface.tex} (typeset in \texttt{wide} layout) \\
+    \dirbox{content/} & Chapter source files (e.g.\ \filebox{introduction.tex} and numbered chapters) \\
+    \dirbox{figures/} & Image assets and \dirbox{figures/inkscape/} for \filebox{.svg} sources \\
+    \filebox{references.bib} & BibLaTeX database processed by \texttt{biber} \\
+    \filebox{.latexmkrc} & Build rules, \dirbox{.aux/} isolation, Inkscape \texttt{svg2pdf}, and \package{memoize} hook \\
+    \filebox{.pre-commit-config.yaml}, \filebox{check.py} & Local pre-commit hooks for Inkscape SVG export and \filebox{main.pdf} freshness checks \\
+    \filebox{.github/workflows/ci.yml} & GitHub Actions workflow to publish committed \filebox{main.pdf} to GitHub Pages \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Configuring book metadata}
+\label{sec:metadata-config}
+
+Edit \filebox{preamble/meta.tex} to set your book's title, author, date, and optional edition (see \Cref{tab:book-metadata}).
+Plain-text fields such as \macro{\doctitlestring} and \macro{\docauthor} are also written into the PDF metadata by \package{hyperref}.
+
+\begin{table*}[!ht]
+  \centering
+  \caption{Metadata macros in \filebox{preamble/meta.tex}.}
+  \label{tab:book-metadata}
+  \begin{tabular}{@{}l L{0.48\linewidth}@{}}
+    \toprule
+    \textbf{Macro} & \textbf{Purpose and rendering location} \\
+    \midrule
+    \verb|\doctitle| & Display title on the title page (may contain formatting or math) \\
+    \verb|\doctitlestring| & Plain-text title for PDF metadata, copyright page, and default running footer \\
+    \verb|\docsubtitle|, \verb|\docsubject| & Optional subtitle and category kicker on the title page \\
+    \verb|\docrunningtitle| & Optional short running title in the outer footer (defaults to \verb|\doctitlestring|) \\
+    \verb|\docauthor| & Author name on title page, copyright page, PDF metadata, and inner footer \\
+    \verb|\docauthoraffiliation| & Optional institutional affiliation shown below the author on the title page \\
+    \verb|\docyear|, \verb|\docdate| & Copyright year (defaults to current year) and optional date on title/copyright pages \\
+    \verb|\docedition| & Optional edition label (e.g.\ \emph{First Edition}) on title and copyright pages \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Structuring frontmatter, chapters, and backmatter}
+\label{sec:structuring-book}
+
+\filebox{main.tex} divides the book into three KOMA-Script regions:
+\begin{enumerate}
+  \item \textbf{Frontmatter} (\macro{\frontmatter}): Uses \verb|\pagelayout{wide}| for \dirbox{frontmatter/} (\filebox{title.tex}, \filebox{copyright.tex}, \filebox{preface.tex}) and \custommacro{\makecontents}, then switches to \verb|\pagelayout{margin}| for \filebox{content/introduction.tex}.
+  \item \textbf{Mainmatter} (\macro{\mainmatter}): Includes your numbered chapters from \dirbox{content/} via \macro{\include{content/<chapter>}}. Add appendices with \macro{\appendix} before switching to \macro{\backmatter}.
+  \item \textbf{Backmatter} (\macro{\backmatter}): Switches back to \verb|\pagelayout{wide}| and calls \custommacro{\references} to print the bibliography.
+\end{enumerate}
+
+If you are migrating an existing manuscript from \cite{article-template}, copy \dirbox{content/}, \dirbox{figures/}, \filebox{preamble/custom.tex}, and \filebox{references.bib} into the book project, include your files in \filebox{main.tex}, and promote heading levels (\macro{\section} $\to$ \macro{\chapter}, \macro{\subsection} $\to$ \macro{\section}).
+
+\section{Customizing styles and macros}
+\label{sec:customizing-template}
+
+\begin{itemize}
+  \item \textbf{Personal macros:} Put your own commands and packages in \filebox{preamble/custom.tex}. The pill macros (\custommacro{\filebox}, \custommacro{\dirbox}, \custommacro{\package}, \custommacro{\macro}, \custommacro{\custommacro}) shipped there are only for this manual and may be replaced freely.
+  \item \textbf{Color palette:} Override \texttt{LinkColor}, \texttt{CiteColor}, \texttt{UrlColor}, \texttt{TintBg}, or \texttt{NoteBg} in \filebox{preamble/custom.tex} via \verb|\definecolor|.
+  \item \textbf{New theorem environments:} Add custom environments via \custommacro{\newtheoremalias} in \filebox{preamble/custom.tex}.
+  \item \textbf{XeLaTeX:} To compile with XeLaTeX instead of pdfLaTeX, uncomment \verb|$pdf_mode = 5;| in \filebox{.latexmkrc}.
+  \item \textbf{Disable TikZ/memoize:} Comment out \filebox{preamble/tikz.tex} in \filebox{preamble/main.tex} if your book has no TikZ diagrams.
+\end{itemize}
+
+\section{GitHub Actions CI and template synchronization}
+\label{sec:ci-sync}
+
+All compilation happens locally, and \filebox{main.pdf} (along with any exported vector PDFs under \dirbox{figures/inkscape/}) is tracked in Git.
+When \texttt{pre-commit} is installed, \filebox{.pre-commit-config.yaml} runs two local checks before each commit:
+\begin{itemize}
+  \item \texttt{sync-svg-to-pdf}: runs \filebox{figures/inkscape/export.sh} to re-export any modified \filebox{.svg} sources.
+  \item \texttt{check-pdf}: runs \filebox{check.py} to verify that \filebox{main.pdf} exists and is newer than all source files.
+\end{itemize}
+Pushing to \texttt{main} triggers \filebox{.github/workflows/ci.yml}, which checks that \filebox{main.pdf} is present and deploys it directly to GitHub Pages without running \TeX\ Live in CI.
+To pull future upstream improvements into an existing book repository without overwriting your manuscript, run \verb|sync-template sync|; \filebox{.syncignore} protects \dirbox{content/}, \dirbox{figures/}, \filebox{meta.tex}, \filebox{custom.tex}, and \filebox{references.bib}.
+
+\begin{kaobox}[Quick-Start Checklist]
+  \RaggedRight
+  \begin{itemize}[leftmargin=1.2em]
+    \item Activate local hooks once with \verb|pre-commit install|.
+    \item Configure book metadata in \filebox{preamble/meta.tex}.
+    \item Replace the sample chapters in \dirbox{content/} and update \macro{\include} lines in \filebox{main.tex}.
+    \item Add your bibliography entries to \filebox{references.bib} and custom macros to \filebox{preamble/custom.tex}.
+    \item Run \verb|latexmk|, inspect \filebox{main.pdf}, and commit the updated PDF before pushing to \texttt{main}.
+  \end{itemize}
+\end{kaobox}

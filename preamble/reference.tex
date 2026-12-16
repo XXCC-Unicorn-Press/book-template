@@ -1,0 +1,33 @@
+%% Understated academic hyperlink colors (provided if not already set in layout.tex)
+\providecolor{LinkColor}{HTML}{1A4B7C}
+\providecolor{CiteColor}{HTML}{1F6F54}
+\providecolor{UrlColor}{HTML}{7A2E3A}
+
+%% Hyperlinks and PDF metadata
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks          = true,
+  linkcolor           = LinkColor,
+  citecolor           = CiteColor,
+  urlcolor            = UrlColor,
+  bookmarksnumbered   = true,
+  bookmarksopen       = true,
+  bookmarksopenlevel  = 2,
+  pdfdisplaydoctitle  = true,
+  pdftitle            = {\doctitlestring},
+  pdfauthor           = {\docauthor},
+}
+\usepackage{bookmark}
+
+%% Backward-compatible aliases for unstyled links
+\NewCommandCopy{\urlOrig}{\url}
+\NewCommandCopy{\hrefOrig}{\href}
+
+%% Clever cross-referencing via zref-clever
+\usepackage{zref-titleref}
+\usepackage{zref-clever}
+\zcsetup{noabbrev}
+
+%% User-facing \cref and \Cref
+\NewDocumentCommand{\cref}{O{} m}{\zcref[#1]{#2}}
+\NewDocumentCommand{\Cref}{O{} m}{\zcref[S,#1]{#2}}

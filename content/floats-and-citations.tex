@@ -1,0 +1,87 @@
+\chapter{Floats, Tables, and Citations}
+\label{chap:floats-citations}
+\margintoc
+
+\chapterabstract{%
+  This chapter demonstrates figure placement, subfigures, KOMA-Script side captions, Inkscape vector graphics integration, academic tables, margin tables, and \package{biblatex} margin citations.%
+}
+
+\section{Figures, subfigures, and Inkscape SVG workflow}
+\label{sec:figures}
+
+Graphics are configured in \filebox{preamble/floats.tex}.
+\macro{\includegraphics} searches \dirbox{figures/} and \dirbox{figures/inkscape/} automatically, so only the basename is needed.
+In addition to standard \texttt{figure} and \texttt{figure*} (full-width) environments, \package{subcaption} supports side-by-side subfigures (see \Cref{fig:subfigures}), and KOMA-Script's \texttt{captionbeside} places a caption beside a narrower graphic (see \Cref{fig:side-caption}).
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[b]{0.46\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-a}
+    \caption{First subfigure.}
+    \label{fig:sub-a}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.46\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-b}
+    \caption{Second subfigure.}
+    \label{fig:sub-b}
+  \end{subfigure}
+  \caption{Side-by-side subfigures (\Cref{fig:sub-a,fig:sub-b}) inside the 112\,mm column.}
+  \label{fig:subfigures}
+\end{figure}
+
+\begin{figure}[!ht]
+  \begin{captionbeside}[A figure with a side caption]{%
+    KOMA-Script's \texttt{captionbeside} environment aligns the caption alongside the graphic without requiring external float packages.%
+  }
+    \includegraphics[width=0.45\linewidth]{example-image-golden}
+  \end{captionbeside}
+  \label{fig:side-caption}
+\end{figure}
+
+\paragraph{Automatic Inkscape SVG export.}
+Place vector source files inside \dirbox{figures/inkscape/} and include them by basename, e.g.\ \verb|\includegraphics{diagram.pdf}|.
+The custom dependency rule in \filebox{.latexmkrc} automatically invokes \texttt{inkscape} to regenerate \filebox{.pdf} whenever a \filebox{.svg} file is newer or missing.\sidenote{Running \texttt{latexmk -C} cleans auxiliary files while preserving exported Inkscape PDFs.}
+In addition, \filebox{figures/inkscape/export.sh} is registered in \filebox{.pre-commit-config.yaml} so exported \filebox{.pdf} files are kept up to date automatically before each commit.
+
+\section{Academic tables and margin tables}
+\label{sec:tables}
+
+Tables use \package{booktabs} rules (\macro{\toprule}, \macro{\midrule}, and \macro{\bottomrule}) with top-positioned captions and a custom \texttt{L\{width\}} ragged-right paragraph column type.
+Compact reference tables fit neatly in the outer column using \texttt{margintable} (see \Cref{tab:float-envs}), whereas wide multi-column tables use \texttt{table*} to span the full 167\,mm grid.
+
+\begin{margintable}
+  \centering
+  \caption{Float environments.}
+  \label{tab:float-envs}
+  \scriptsize
+  \begin{tabular}{@{}l l@{}}
+    \toprule
+    \textbf{Env.} & \textbf{Width} \\
+    \midrule
+    \texttt{figure}       & 112\,mm \\
+    \texttt{marginfigure} & 48\,mm \\
+    \texttt{figure*}      & 167\,mm \\
+    \texttt{table}        & 112\,mm \\
+    \texttt{margintable}  & 48\,mm \\
+    \texttt{table*}       & 167\,mm \\
+    \bottomrule
+  \end{tabular}
+\end{margintable}
+
+\section{Bibliography and margin citations}
+\label{sec:citations}
+
+Citations are powered by \package{biblatex}~\sidecite{biblatex} and \texttt{biber} (using \texttt{numeric-comp} style, \texttt{nyt} sorting, \texttt{giveninits}, and \texttt{backref}) reading from \filebox{references.bib}.
+In addition to standard \macro{\cite}, \filebox{preamble/citation.tex} defines \custommacro{\sidecite[prenote][offset]{keys}}, which cites inline and prints the author, year, and title in the outer margin.\sidecite[Ch.~3]{koma-script}
+Both single keys and comma-separated key lists are supported:
+
+\begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}
+\sidecite{koma-script}
+\sidecite[Ch.~3]{koma-script}
+\sidecite{koma-script,kaobook}
+\end{tcblisting}
+
+At the end of the book, \custommacro{\references} renders the bibliography as an unnumbered chapter (\texttt{References}) in the table of contents with page back-references enabled.

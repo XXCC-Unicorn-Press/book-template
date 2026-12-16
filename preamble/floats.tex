@@ -1,0 +1,77 @@
+%% Graphics inclusion and default search paths
+\usepackage{graphicx}
+\graphicspath{
+  {figures/}
+  {figures/inkscape/}
+}
+
+%% Academic tables
+\usepackage{array}
+\usepackage{booktabs}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+%% Captions, subfigures, and marginal float styles harmonized with KOMA-Script + kaobook
+\usepackage{caption}
+\usepackage{subcaption}
+
+\KOMAoptions{
+  captions=centeredbeside,
+  captions=tableheading,
+}
+\setkomafont{caption}{\small}
+\setkomafont{captionlabel}{\usekomafont{disposition}}
+\renewcommand*{\captionformat}{.\enskip}
+\setcapindent{0pt}
+
+\captionsetup{
+  font       = {small},
+  labelfont  = {sf, bf},
+  labelsep   = period,
+  format     = plain,
+  parskip    = 0.3\baselineskip,
+}
+\captionsetup[table]{position=top}
+
+%% Sidenotes marginalia and full-width caption styles
+\DeclareCaptionStyle{sidecaption}{
+  font            = {footnotesize, color=black!80},
+  labelfont       = {sf, bf, color=black!85},
+  labelsep        = period,
+  justification   = RaggedRight,
+  singlelinecheck = false,
+  parskip         = 0.25\baselineskip,
+}
+\DeclareCaptionStyle{marginfigure}{
+  font            = {footnotesize, color=black!80},
+  labelfont       = {sf, bf, color=black!85},
+  labelsep        = period,
+  justification   = RaggedRight,
+  singlelinecheck = false,
+  parskip         = 0.25\baselineskip,
+}
+\DeclareCaptionStyle{margintable}{
+  font            = {footnotesize, color=black!80},
+  labelfont       = {sf, bf, color=black!85},
+  labelsep        = period,
+  justification   = RaggedRight,
+  singlelinecheck = false,
+  parskip         = 0.25\baselineskip,
+}
+\DeclareCaptionStyle{widefigure}{
+  font       = {small},
+  labelfont  = {sf, bf},
+  labelsep   = period,
+  parskip    = 0.3\baselineskip,
+}
+\DeclareCaptionStyle{widetable}{
+  font       = {small},
+  labelfont  = {sf, bf},
+  labelsep   = period,
+  position   = top,
+  parskip    = 0.3\baselineskip,
+}
+
+%% Per-chapter numbering for equations, figures, and tables
+\numberwithin{equation}{chapter}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}

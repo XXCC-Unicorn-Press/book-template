@@ -1,0 +1,47 @@
+\begin{titlepage}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{0pt}
+
+  %% Top accent rule
+  \noindent\textcolor{LinkColor}{\rule{\linewidth}{1.2pt}}
+
+  \vspace{3.5\baselineskip}
+
+  %% Title block
+  \ifdefined\docsubject
+    {\normalfont\sffamily\small\bfseries\color{LinkColor}\textls[60]{\MakeUppercase{\docsubject}}}\par
+    \vspace{0.7\baselineskip}
+  \fi
+
+  {\normalfont\sffamily\bfseries\fontsize{26}{32}\selectfont\color{black!90}\raggedright\doctitle\par}
+
+  \ifdefined\docsubtitle
+    \vspace{0.8\baselineskip}
+    {\normalfont\sffamily\large\color{MutedText}\raggedright\docsubtitle\par}
+  \fi
+
+  \vspace{2.2\baselineskip}
+
+  {\normalfont\Large\bfseries\color{black!90}\docauthor\par}
+  \ifdefined\docauthoraffiliation
+    \vspace{0.3\baselineskip}
+    {\normalfont\small\color{MutedText}\docauthoraffiliation\par}
+  \fi
+
+  \vfill
+
+  %% Bottom edition / date band
+  \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}
+  \vspace{0.8\baselineskip}
+
+  {\footnotesize\sffamily\color{MutedText}
+    \ifdefined\docedition
+      \docedition\quad\textbullet\quad
+    \fi
+    \ifdefined\docdate
+      \docdate
+    \else
+      \docyear
+    \fi
+  }
+\end{titlepage}
