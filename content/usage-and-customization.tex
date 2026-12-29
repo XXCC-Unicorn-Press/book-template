@@ -14,7 +14,7 @@ You need a modern \TeX\ distribution (TeX~Live or MacTeX) providing \texttt{pdfl
 If you include Inkscape \filebox{.svg} figures in \dirbox{figures/inkscape/}, ensure \texttt{inkscape} is available on your \texttt{PATH}.
 
 \paragraph{Initialize a project.}
-Create a new book repository using \texttt{sync-template} or by cloning directly from GitHub:
+Start a new book project with \texttt{sync-template} or by cloning directly from GitHub:
 \begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}
 sync-template init gh:XXCC-Unicorn-Press/book-template my-book
 # or:
@@ -24,7 +24,8 @@ After creating the repository, run \verb|pre-commit install| once to activate th
 
 \paragraph{Compile and clean.}
 Run \verb|latexmk| in the project root to build \filebox{main.pdf}.
-All intermediate files (\filebox{.aux}, \filebox{.log}, \filebox{.bbl}, and \package{memoize} caches under \dirbox{.aux/memoize/}) are isolated inside \dirbox{.aux/}.
+On pdfLaTeX builds, \filebox{.latexmkrc} automatically precompiles the preamble into \filebox{.aux/preamble.fmt} via \filebox{precompile.sh} and rebuilds it whenever files in \dirbox{preamble/} change, speeding up incremental compilations.
+All intermediate files (\filebox{.aux}, \filebox{.log}, \filebox{.bbl}, \filebox{preamble.fmt}, and \package{memoize} caches under \dirbox{.aux/memoize/}) are isolated inside \dirbox{.aux/}.
 Use \verb|latexmk -c| to remove auxiliary files while keeping \filebox{main.pdf}, or \verb|latexmk -C| to also remove \filebox{main.pdf}.
 \Cref{tab:project-structure} summarizes the repository layout.
 
@@ -42,7 +43,7 @@ Use \verb|latexmk -c| to remove auxiliary files while keeping \filebox{main.pdf}
     \dirbox{content/} & Chapter source files (e.g.\ \filebox{introduction.tex} and numbered chapters) \\
     \dirbox{figures/} & Image assets and \dirbox{figures/inkscape/} for \filebox{.svg} sources \\
     \filebox{references.bib} & BibLaTeX database processed by \texttt{biber} \\
-    \filebox{.latexmkrc} & Build rules, \dirbox{.aux/} isolation, Inkscape \texttt{svg2pdf}, and \package{memoize} hook \\
+    \filebox{.latexmkrc}, \filebox{precompile.sh} & Build rules, \dirbox{.aux/} isolation, automatic \filebox{preamble.fmt} precompilation, Inkscape \texttt{svg2pdf}, and \package{memoize} hook \\
     \filebox{.pre-commit-config.yaml}, \filebox{check.py} & Local pre-commit hooks for Inkscape SVG export and \filebox{main.pdf} freshness checks \\
     \filebox{.github/workflows/ci.yml} & GitHub Actions workflow to publish committed \filebox{main.pdf} to GitHub Pages \\
     \bottomrule
@@ -82,7 +83,7 @@ Plain-text fields such as \macro{\doctitlestring} and \macro{\docauthor} are als
 \begin{enumerate}
   \item \textbf{Frontmatter} (\macro{\frontmatter}): Uses \verb|\pagelayout{wide}| for \dirbox{frontmatter/} (\filebox{title.tex}, \filebox{copyright.tex}, \filebox{preface.tex}) and \custommacro{\makecontents}, then switches to \verb|\pagelayout{margin}| for \filebox{content/introduction.tex}.
   \item \textbf{Mainmatter} (\macro{\mainmatter}): Includes your numbered chapters from \dirbox{content/} via \macro{\include{content/<chapter>}}. Add appendices with \macro{\appendix} before switching to \macro{\backmatter}.
-  \item \textbf{Backmatter} (\macro{\backmatter}): Switches back to \verb|\pagelayout{wide}| and calls \custommacro{\references} to print the bibliography.
+  \item \textbf{Backmatter} (\macro{\backmatter}): Restores the \texttt{wide} layout via \custommacro{\pagelayout} and calls \custommacro{\references} to print the bibliography.
 \end{enumerate}
 
 If you are migrating an existing manuscript from \cite{article-template}, copy \dirbox{content/}, \dirbox{figures/}, \filebox{preamble/custom.tex}, and \filebox{references.bib} into the book project, include your files in \filebox{main.tex}, and promote heading levels (\macro{\section} $\to$ \macro{\chapter}, \macro{\subsection} $\to$ \macro{\section}).
@@ -107,7 +108,7 @@ When \texttt{pre-commit} is installed, \filebox{.pre-commit-config.yaml} runs tw
   \item \texttt{sync-svg-to-pdf}: runs \filebox{figures/inkscape/export.sh} to re-export any modified \filebox{.svg} sources.
   \item \texttt{check-pdf}: runs \filebox{check.py} to verify that \filebox{main.pdf} exists and is newer than all source files.
 \end{itemize}
-Pushing to \texttt{main} triggers \filebox{.github/workflows/ci.yml}, which checks that \filebox{main.pdf} is present and deploys it directly to GitHub Pages without running \TeX\ Live in CI.
+Pushing to \texttt{main} triggers \filebox{ci.yml} under \dirbox{.github/workflows/}, which checks that \filebox{main.pdf} is present and deploys it directly to GitHub Pages without running \TeX\ Live in CI.
 To pull future upstream improvements into an existing book repository without overwriting your manuscript, run \verb|sync-template sync|; \filebox{.syncignore} protects \dirbox{content/}, \dirbox{figures/}, \filebox{meta.tex}, \filebox{custom.tex}, and \filebox{references.bib}.
 
 \begin{kaobox}[Quick-Start Checklist]

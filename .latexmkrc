@@ -2,9 +2,6 @@
 $pdf_mode = 1; # pdflatex
 # $pdf_mode = 5; # xelatex
 
-## Compiler flags
-set_tex_cmds("--shell-escape --file-line-error -interaction=nonstopmode %O %S");
-
 ## Change default `biber` call to help catch errors faster/clearer.
 $biber = "biber --validate-datamodel %O %S";
 
@@ -63,4 +60,31 @@ sub mmz_analyze {
     }
     close $fh;
     return 0;
+}
+
+## Use precompiled preamble (.aux/preamble.fmt) for pdfLaTeX, building or rebuilding if missing/stale
+my $fmt_file = "$aux_dir/preamble.fmt";
+my $is_non_build = grep { /^-(?:c|C|CA|clean|version|v|help|h)$/ } @ARGV;
+if ($pdf_mode == 1 && !$is_non_build) {
+    my $needs_rebuild = !-f $fmt_file ? 1 : 0;
+    if (!$needs_rebuild) {
+        my $fmt_mtime = (stat($fmt_file))[9] // 0;
+        for my $dep (glob('preamble/*.tex'), 'precompile.sh') {
+            next unless -f $dep;
+            my $dep_mtime = (stat($dep))[9] // 0;
+            if ($dep_mtime > $fmt_mtime) {
+                $needs_rebuild = 1;
+                last;
+            }
+        }
+    }
+    if ($needs_rebuild) {
+        print "Latexmk: Building precompiled preamble ($fmt_file)...\n";
+        system('./precompile.sh') == 0
+            or die "Failed to build precompiled preamble ($fmt_file)\n";
+    }
+    ensure_path('TEXFORMATS', "./$aux_dir/");
+    set_tex_cmds("--shell-escape --file-line-error -interaction=nonstopmode -fmt=preamble %O %S");
+} else {
+    set_tex_cmds("--shell-escape --file-line-error -interaction=nonstopmode %O %S");
 }

@@ -9,8 +9,8 @@
 \section{Figures, subfigures, and Inkscape SVG workflow}
 \label{sec:figures}
 
-Graphics are configured in \filebox{preamble/floats.tex}.
-\macro{\includegraphics} searches \dirbox{figures/} and \dirbox{figures/inkscape/} automatically, so only the basename is needed.
+Float and image settings live in \filebox{preamble/floats.tex}.
+The \macro{\includegraphics} command automatically searches both \dirbox{figures/} and \dirbox{figures/inkscape/}, so only the basename is needed.
 In addition to standard \texttt{figure} and \texttt{figure*} (full-width) environments, \package{subcaption} supports side-by-side subfigures (see \Cref{fig:subfigures}), and KOMA-Script's \texttt{captionbeside} places a caption beside a narrower graphic (see \Cref{fig:side-caption}).
 
 \begin{figure}[!ht]
@@ -33,18 +33,19 @@ In addition to standard \texttt{figure} and \texttt{figure*} (full-width) enviro
 \end{figure}
 
 \begin{figure}[!ht]
+  \captionsetup{justification=raggedright, singlelinecheck=false}
   \begin{captionbeside}[A figure with a side caption]{%
     KOMA-Script's \texttt{captionbeside} environment aligns the caption alongside the graphic without requiring external float packages.%
   }
-    \includegraphics[width=0.45\linewidth]{example-image-golden}
+    \includegraphics[width=0.4\linewidth]{example-image-golden}
   \end{captionbeside}
   \label{fig:side-caption}
 \end{figure}
 
-\paragraph{Automatic Inkscape SVG export.}
-Place vector source files inside \dirbox{figures/inkscape/} and include them by basename, e.g.\ \verb|\includegraphics{diagram.pdf}|.
+\paragraph{Inkscape SVG export.}
+Place SVG sources inside \dirbox{figures/inkscape/} and include them by basename, such as \filebox{diagram.pdf}.
 The custom dependency rule in \filebox{.latexmkrc} automatically invokes \texttt{inkscape} to regenerate \filebox{.pdf} whenever a \filebox{.svg} file is newer or missing.\sidenote{Running \texttt{latexmk -C} cleans auxiliary files while preserving exported Inkscape PDFs.}
-In addition, \filebox{figures/inkscape/export.sh} is registered in \filebox{.pre-commit-config.yaml} so exported \filebox{.pdf} files are kept up to date automatically before each commit.
+In addition, the export script \filebox{export.sh} in \dirbox{figures/inkscape/} is registered in \filebox{.pre-commit-config.yaml} so exported \filebox{.pdf} files stay up to date automatically before each commit.
 
 \section{Academic tables and margin tables}
 \label{sec:tables}
@@ -74,8 +75,8 @@ Compact reference tables fit neatly in the outer column using \texttt{margintabl
 \section{Bibliography and margin citations}
 \label{sec:citations}
 
-Citations are powered by \package{biblatex}~\sidecite{biblatex} and \texttt{biber} (using \texttt{numeric-comp} style, \texttt{nyt} sorting, \texttt{giveninits}, and \texttt{backref}) reading from \filebox{references.bib}.
-In addition to standard \macro{\cite}, \filebox{preamble/citation.tex} defines \custommacro{\sidecite[prenote][offset]{keys}}, which cites inline and prints the author, year, and title in the outer margin.\sidecite[Ch.~3]{koma-script}
+Citations use \package{biblatex}~\sidecite{biblatex} and \texttt{biber} (\texttt{numeric-comp} style, \texttt{nyt} sorting, \texttt{giveninits}, and \texttt{backref}) reading from \filebox{references.bib}.
+In addition to standard \macro{\cite}, \filebox{preamble/citation.tex} defines \custommacro{\sidecite} (taking optional prenote and vertical offset arguments), which cites inline and prints the author, year, and title in the outer margin.\sidecite[Ch.~3]{koma-script}
 Both single keys and comma-separated key lists are supported:
 
 \begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}

@@ -22,8 +22,9 @@
 \providecommand{\docrunningtitle}{\doctitlestring}
 \providecommand{\docyear}{\the\year}
 
-%% Leading and table row spacing
+%% Leading, line-breaking tolerance for narrow margin columns, and table row spacing
 \linespread{1.12}
+\setlength{\emergencystretch}{1.5em}
 \renewcommand{\arraystretch}{1.18}
 
 %% Kaobook-inspired wide-margin A4 page geometry (167mm visual grid)
@@ -178,7 +179,7 @@
 \renewcommand*{\chapterlinesformat}[3]{%
   \begin{autoadjustwidth}{}{-\@sidenotes@extrawidth}%
     \ifstrempty{#2}{}{%
-      \noindent\textcolor{LinkColor!75}{\rule{\linewidth}{0.8pt}}\par\nobreak
+      {\setlength{\parfillskip}{0pt}\noindent\textcolor{LinkColor!75}{\rule{\linewidth}{0.8pt}}\par\nobreak}%
       \vspace{0.55\baselineskip}%
     }%
     \ifkaowidelayout
@@ -204,7 +205,7 @@
       }%
     \fi
     \vspace{0.55\baselineskip}%
-    \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par\nobreak
+    {\setlength{\parfillskip}{0pt}\noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par\nobreak}%
   \end{autoadjustwidth}%
 }
 \makeatother
@@ -225,7 +226,7 @@
         \etocsettocstyle{%
           \noindent{\normalfont\sffamily\scriptsize\bfseries\color{MutedText}\MakeUppercase{Contents}}\par\nobreak
           \vspace{2pt}%
-          \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par\nobreak
+          {\setlength{\parfillskip}{0pt}\noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par\nobreak}%
           \vspace{4pt}%
         }{%
           \par\vspace{2pt}%
@@ -250,7 +251,7 @@
     \small\color{black!80}%
     \noindent #1\par
     \vspace{0.4\baselineskip}%
-    \noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par
+    {\setlength{\parfillskip}{0pt}\noindent\textcolor{RuleColor}{\rule{\linewidth}{0.4pt}}\par}%
     \vspace{0.8\baselineskip}%
   \endgroup
 }

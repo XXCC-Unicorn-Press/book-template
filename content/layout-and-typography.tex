@@ -19,7 +19,7 @@ Inside \texttt{margin} mode, you can also span both the text column and the oute
   \centering
   \caption{Comparison of the \texttt{margin} and \texttt{wide} page geometries.}
   \label{tab:geometry}
-  \begin{tabular}{@{}l L{0.35\linewidth} L{0.35\linewidth}@{}}
+  \begin{tabular}{@{}l L{0.33\linewidth} L{0.33\linewidth}@{}}
     \toprule
     \textbf{Parameter} & \textbf{Margin (\texttt{\textbackslash pagelayout\{margin\}})} & \textbf{Wide (\texttt{\textbackslash pagelayout\{wide\}})} \\
     \midrule
@@ -35,12 +35,12 @@ Inside \texttt{margin} mode, you can also span both the text column and the oute
 \section{Typography and semantic color palette}
 \label{sec:typography-colors}
 
-Typography is configured in \filebox{preamble/font.tex}, \filebox{preamble/layout.tex}, and \filebox{preamble/enumitem.tex} to balance long-form readability with crisp mathematical notation:
+Three modules under \dirbox{preamble/} (\filebox{font.tex}, \filebox{layout.tex}, and \filebox{enumitem.tex}) configure typography to balance long-form readability with crisp mathematical notation:
 \begin{itemize}
   \item \textbf{Body and math:} 11\,pt Palatino via \package{newpxtext} and \package{newpxmath} (with \texttt{amsthm} integration), set at \verb|\linespread{1.12}| and half-line paragraph spacing (\texttt{parskip=half}).
   \item \textbf{Headings:} Humanist sans-serif \package{cabin} (\texttt{scale=0.95}) for all KOMA-Script \texttt{disposition} elements (chapter titles, section headings, caption labels, and theorem headers).
   \item \textbf{Calligraphic math and micro-typography:} \package{eucal} replaces standard \macro{\mathcal} with Euler calligraphic glyphs, while \package{microtype} enables optical margin protrusion and font expansion.
-  \item \textbf{Lists:} \package{enumitem} sets compact vertical spacing (\texttt{0.4\textbackslash baselineskip} top/bottom, \texttt{0.15\textbackslash baselineskip} between items, and zero \texttt{parsep}).
+  \item \textbf{Lists:} \package{enumitem} configures compact vertical spacing, using \texttt{0.4\textbackslash baselineskip} top/bottom, \texttt{0.15\textbackslash baselineskip} between items, and zero \texttt{parsep}.
 \end{itemize}
 
 All interactive and structural accents draw from a restrained semantic palette defined in \filebox{preamble/layout.tex} (see \Cref{tab:palette}).

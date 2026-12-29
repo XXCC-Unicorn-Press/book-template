@@ -3,7 +3,7 @@
 \margintoc
 
 \chapterabstract{%
-  This chapter showcases the theorem environments and editorial callouts in \filebox{preamble/envs.tex}, clever cross-references in \filebox{preamble/reference.tex}, math declaration helpers in \filebox{preamble/math.tex}, and \package{memoize}-cached commutative diagrams in \filebox{preamble/tikz.tex}.%
+  This chapter showcases the theorem environments and editorial callouts (\filebox{envs.tex}), clever cross-references (\filebox{reference.tex}), math declaration helpers (\filebox{math.tex}), and \package{memoize}-cached commutative diagrams (\filebox{tikz.tex}) under \dirbox{preamble/}.%
 }
 
 \section{Theorem environments and callouts}
@@ -40,7 +40,7 @@ The standard \texttt{proof} environment is patched to use the sans-serif disposi
   Unboxed upright environments remain unboxed for visual contrast and automatically terminate with a lozenge symbol.
 \end{remark}
 
-New theorem-like environments can be defined with \custommacro{\newtheoremalias}, which automatically creates both the numbered and starred environments and registers singular/plural names for \package{zref-clever}:
+Define custom theorem environments with \custommacro{\newtheoremalias}, which automatically creates both the numbered and starred environments and registers singular/plural names for \package{zref-clever}:
 \begin{tcblisting}{listing only, sharp corners, boxrule=0.5pt, colback=white, listing options={basicstyle=\ttfamily\footnotesize, breaklines=true}}
 \theoremstyle{kao-theorem}
 \newtheoremalias{conjecture}{Conjecture}
@@ -66,9 +66,9 @@ Equations, figures, tables, and theorems are all numbered per chapter.
 
 The \filebox{preamble/math.tex} module provides batch-declaration helpers (see \Cref{tab:math-helpers}) alongside spacing and arrow utilities:
 \begin{itemize}
-  \item \custommacro{\quotient[raise][kern]{num}{den}} renders slanted quotients with tunable vertical shift and kerning, such as $\quotient{G}{N}$ or $\quotient[0.25][2.0]{A}{B}$.
+  \item \custommacro{\quotient} (with optional raise and kern arguments) renders slanted quotients with tunable vertical shift and kerning, such as $\quotient{G}{N}$ or $\quotient[0.25][2.0]{A}{B}$.
   \item \custommacro{\raisemath} and \custommacro{\scalemath} adjust vertical alignment and scale across all math styles; \package{delimset} provides extensible delimiters such as \verb|\brk{x}|.
-  \item \custommacro{\doublestack}, \custommacro{\triplestack}, and \custommacro{\quadrustack}—with shortcuts such as \custommacro{\doublerightarrows}, \custommacro{\triplerightarrows}, \custommacro{\quadrurightarrows}, and \custommacro{\doubleleftarrows}—typeset stacked morphisms cleanly:
+  \item \custommacro{\doublestack}, \custommacro{\triplestack}, and \custommacro{\quadrustack} stack symbols vertically, with arrow shortcuts \custommacro{\doublerightarrows}, \custommacro{\triplerightarrows}, and \custommacro{\quadrurightarrows} (plus left-arrow variants such as \custommacro{\doubleleftarrows}) for stacked morphisms:
 \end{itemize}
 
 \begin{equation}
