@@ -3,7 +3,7 @@
 \margintoc
 
 \chapterabstract{%
-  This chapter describes the A4 single-sided page geometry, the dynamic switching between \texttt{margin} and \texttt{wide} layouts, the Palatino/Cabin font pairing, the semantic color palette, and the marginalia and navigation macros defined in \filebox{preamble/layout.tex}.%
+  This chapter describes the A4 single-sided page geometry, the dynamic switching between \texttt{margin} and \texttt{wide} layouts, the MLModern/Lato font pairing, the semantic color palette, and the marginalia and navigation macros defined in \filebox{preamble/layout.tex}.%
 }
 
 \section{Page geometry and dynamic layouts}
@@ -12,7 +12,7 @@
 The template targets A4 paper ($210\,\mathrm{mm} \times 297\,\mathrm{mm}$) in single-sided mode (\texttt{twoside=false}, \texttt{open=any}) with symmetric 23\,mm left and 20\,mm right margins around an invariant 167\,mm horizontal visual grid.
 Because the total horizontal span never changes, chapter rules, running headers, and full-width floats align identically across every page of the book.
 
-Two page geometries are available and can be switched at any chapter or section boundary via \custommacro{\pagelayout{margin}} and \custommacro{\pagelayout{wide}} (see \Cref{tab:geometry}).
+You can switch between the two page geometries at any chapter or section via \custommacro{\pagelayout{margin}} and \custommacro{\pagelayout{wide}} (see \Cref{tab:geometry}).
 Inside \texttt{margin} mode, you can also span both the text column and the outer margin temporarily using the \texttt{fullwidth} environment (or the starred float environments \texttt{figure*} and \texttt{table*}).
 
 \begin{table*}[!ht]
@@ -21,7 +21,7 @@ Inside \texttt{margin} mode, you can also span both the text column and the oute
   \label{tab:geometry}
   \begin{tabular}{@{}l L{0.33\linewidth} L{0.33\linewidth}@{}}
     \toprule
-    \textbf{Parameter} & \textbf{Margin (\texttt{\textbackslash pagelayout\{margin\}})} & \textbf{Wide (\texttt{\textbackslash pagelayout\{wide\}})} \\
+    \textbf{Parameter} & \textbf{Margin (\texttt{margin})} & \textbf{Wide (\texttt{wide})} \\
     \midrule
     Text width & 112\,mm main prose column & 167\,mm full-width column \\
     Gutter \& margin column & 7\,mm \macro{\marginparsep}, 48\,mm \macro{\marginparwidth} & 0\,mm (margin column disabled) \\
@@ -37,8 +37,8 @@ Inside \texttt{margin} mode, you can also span both the text column and the oute
 
 Three modules under \dirbox{preamble/} (\filebox{font.tex}, \filebox{layout.tex}, and \filebox{enumitem.tex}) configure typography to balance long-form readability with crisp mathematical notation:
 \begin{itemize}
-  \item \textbf{Body and math:} 11\,pt Palatino via \package{newpxtext} and \package{newpxmath} (with \texttt{amsthm} integration), set at \verb|\linespread{1.12}| and half-line paragraph spacing (\texttt{parskip=half}).
-  \item \textbf{Headings:} Humanist sans-serif \package{cabin} (\texttt{scale=0.95}) for all KOMA-Script \texttt{disposition} elements (chapter titles, section headings, caption labels, and theorem headers).
+  \item \textbf{Body and math:} 11\,pt MLModern (heavier Computer Modern) via \package{mlmodern}, set at \verb|\linespread{1.12}| and half-line paragraph spacing (\texttt{parskip=half}).
+  \item \textbf{Headings:} Humanist sans-serif \package{lato} (\texttt{scale=0.93}) for all KOMA-Script \texttt{disposition} elements (chapter titles, section headings, caption labels, and theorem headers).
   \item \textbf{Calligraphic math and micro-typography:} \package{eucal} replaces standard \macro{\mathcal} with Euler calligraphic glyphs, while \package{microtype} enables optical margin protrusion and font expansion.
   \item \textbf{Lists:} \package{enumitem} configures compact vertical spacing, using \texttt{0.4\textbackslash baselineskip} top/bottom, \texttt{0.15\textbackslash baselineskip} between items, and zero \texttt{parsep}.
 \end{itemize}
@@ -69,8 +69,8 @@ All interactive and structural accents draw from a restrained semantic palette d
 
 In \texttt{margin} layout, the 48\,mm outer column hosts four complementary devices:
 \begin{enumerate}
-  \item \textbf{Numbered sidenotes:} \custommacro{\sidenote{...}} places a colored superscript mark in the text and typesets the corresponding note in 8\,pt ragged-right Palatino in the margin.\sidenote{Sidenotes replace traditional bottom-of-page footnotes so commentary stays aligned with the sentence it explains.}
-  \item \textbf{Unnumbered margin notes:} \custommacro{\kaomarginnote[offset]{...}} inserts a free-standing margin note without a counter.\kaomarginnote{An unnumbered note placed via \texttt{\textbackslash kaomarginnote}. Pass an optional vertical offset (e.g.\ \texttt{[-1\textbackslash baselineskip]}) when fine-tuning alignment.}
+  \item \textbf{Numbered sidenotes:} \custommacro{\sidenote{...}} places a colored superscript mark in the text and typesets the corresponding note in 8\,pt ragged-right MLModern in the margin.\sidenote{Sidenotes replace traditional bottom-of-page footnotes so commentary stays aligned with the sentence it explains.}
+  \item \textbf{Unnumbered margin notes:} \custommacro{\kaomarginnote} (with an optional vertical offset) inserts a free-standing margin note without a counter.\kaomarginnote{An unnumbered note placed via \texttt{\textbackslash kaomarginnote}. Pass an optional vertical offset (e.g.\ \texttt{[-1\textbackslash baselineskip]}) when fine-tuning alignment.}
   \item \textbf{Per-chapter margin TOC:} Calling \custommacro{\margintoc[offset]} immediately after \macro{\chapter} uses \package{etoc} to render a local section-level table of contents in the margin.
   \item \textbf{Margin floats and citations:} \texttt{marginfigure}, \texttt{margintable}, and \custommacro{\sidecite} (covered in \Cref{chap:floats-citations}).
 \end{enumerate}

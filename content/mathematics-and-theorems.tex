@@ -9,7 +9,7 @@
 \section{Theorem environments and callouts}
 \label{sec:theorem-envs}
 
-Mathematical statements are built on \package{keytheorems}~\cite{keytheorems} and \package{tcolorbox}, grouped into three visual styles:
+Mathematical statements combine \package{keytheorems}~\cite{keytheorems} and \package{tcolorbox} into three visual styles:
 \begin{itemize}
   \item \textbf{\texttt{kao-theorem}:} Breakable light-blue tinted frame (\texttt{TintBg}) with a 2\,pt \texttt{LinkColor} left border and italic body text. Used for \texttt{theorem}, \texttt{lemma}, \texttt{proposition}, and \texttt{corollary}.
   \item \textbf{\texttt{kao-definition}:} Breakable warm-neutral frame (\texttt{NoteBg}) with a 1.5\,pt gray left border and upright body text. Used for \texttt{definition}.
@@ -68,7 +68,7 @@ The \filebox{preamble/math.tex} module provides batch-declaration helpers (see \
 \begin{itemize}
   \item \custommacro{\quotient} (with optional raise and kern arguments) renders slanted quotients with tunable vertical shift and kerning, such as $\quotient{G}{N}$ or $\quotient[0.25][2.0]{A}{B}$.
   \item \custommacro{\raisemath} and \custommacro{\scalemath} adjust vertical alignment and scale across all math styles; \package{delimset} provides extensible delimiters such as \verb|\brk{x}|.
-  \item \custommacro{\doublestack}, \custommacro{\triplestack}, and \custommacro{\quadrustack} stack symbols vertically, with arrow shortcuts \custommacro{\doublerightarrows}, \custommacro{\triplerightarrows}, and \custommacro{\quadrurightarrows} (plus left-arrow variants such as \custommacro{\doubleleftarrows}) for stacked morphisms:
+  \item \custommacro{\doublestack}, \custommacro{\triplestack}, and \custommacro{\quadrustack} stack symbols vertically, with arrow shortcuts \custommacro{\doublerightarrows}, \custommacro{\triplerightarrows}, and \custommacro{\quadrurightarrows} (plus left-arrow forms like \custommacro{\doubleleftarrows}) for morphisms:
 \end{itemize}
 
 \begin{equation}

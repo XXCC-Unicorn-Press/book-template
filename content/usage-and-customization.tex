@@ -93,7 +93,7 @@ If you are migrating an existing manuscript from \cite{article-template}, copy \
 
 \begin{itemize}
   \item \textbf{Personal macros:} Put your own commands and packages in \filebox{preamble/custom.tex}. The pill macros (\custommacro{\filebox}, \custommacro{\dirbox}, \custommacro{\package}, \custommacro{\macro}, \custommacro{\custommacro}) shipped there are only for this manual and may be replaced freely.
-  \item \textbf{Color palette:} Override \texttt{LinkColor}, \texttt{CiteColor}, \texttt{UrlColor}, \texttt{TintBg}, or \texttt{NoteBg} in \filebox{preamble/custom.tex} via \verb|\definecolor|.
+  \item \textbf{Color palette:} Override palette colors via \macro{\definecolor} in \filebox{preamble/custom.tex} (for example \texttt{LinkColor}, \texttt{CiteColor}, \texttt{UrlColor}, \texttt{TintBg}, or \texttt{NoteBg}).
   \item \textbf{New theorem environments:} Add custom environments via \custommacro{\newtheoremalias} in \filebox{preamble/custom.tex}.
   \item \textbf{XeLaTeX:} To compile with XeLaTeX instead of pdfLaTeX, uncomment \verb|$pdf_mode = 5;| in \filebox{.latexmkrc}.
   \item \textbf{Disable TikZ/memoize:} Comment out \filebox{preamble/tikz.tex} in \filebox{preamble/main.tex} if your book has no TikZ diagrams.
@@ -109,7 +109,7 @@ When \texttt{pre-commit} is installed, \filebox{.pre-commit-config.yaml} runs tw
   \item \texttt{check-pdf}: runs \filebox{check.py} to verify that \filebox{main.pdf} exists and is newer than all source files.
 \end{itemize}
 Pushing to \texttt{main} triggers \filebox{ci.yml} under \dirbox{.github/workflows/}, which checks that \filebox{main.pdf} is present and deploys it directly to GitHub Pages without running \TeX\ Live in CI.
-To pull future upstream improvements into an existing book repository without overwriting your manuscript, run \verb|sync-template sync|; \filebox{.syncignore} protects \dirbox{content/}, \dirbox{figures/}, \filebox{meta.tex}, \filebox{custom.tex}, and \filebox{references.bib}.
+To pull future upstream improvements into an existing book repository without overwriting your manuscript, run \verb|sync-template sync|; \filebox{.syncignore} preserves your \dirbox{content/}, \dirbox{figures/}, \filebox{meta.tex}, \filebox{custom.tex}, and \filebox{references.bib} files.
 
 \begin{kaobox}[Quick-Start Checklist]
   \RaggedRight

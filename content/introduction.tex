@@ -13,7 +13,7 @@ Writing a book in \LaTeX\ often involves balancing two competing goals: achievin
 Several core principles guide the design of this template:\sidenote{Numbered sidenotes and margin citations are managed by \package{sidenotes} and \package{marginfix}, which automatically resolve vertical collisions between adjacent marginalia.}
 \begin{itemize}
   \item \textbf{Invariant 167\,mm visual grid:} Whether a page uses the wide full-width layout (for frontmatter, tables of contents, and references) or the margin layout (for chapters), the total horizontal span remains fixed at 167\,mm.
-  \item \textbf{Modular preamble:} Typography, geometry, math helpers, TikZ/diagram caching, theorems, floats, citations, and cross-references each live in their own dedicated file under \dirbox{preamble/}.
+  \item \textbf{Modular preamble:} Typography, geometry, math helpers, TikZ caching, theorems, floats, citations, and cross-references each live in their own dedicated file under \dirbox{preamble/}.
   \item \textbf{Zero-friction builds:} A preconfigured \filebox{.latexmkrc} keeps all auxiliary files out of the root directory inside \dirbox{.aux/}, compiles \filebox{main.pdf} in one command, and automates Inkscape \filebox{.svg} conversion and \package{memoize} diagram caching.
 \end{itemize}
 
