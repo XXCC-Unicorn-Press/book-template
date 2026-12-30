@@ -18,16 +18,20 @@
   captions=centeredbeside,
   captions=tableheading,
 }
-\setkomafont{caption}{\small}
-\setkomafont{captionlabel}{\usekomafont{disposition}}
-\renewcommand*{\captionformat}{.\enskip}
-\setcapindent{0pt}
+
+%% Avoid KOMA-Script v3.49+ warning when captionbeside calls \setcapwidth[r]
+%% alongside the caption package (captionbeside already constrains caption width
+%% via its enclosing \parbox).
+\makeatletter
+\patchcmd{\endcaptionbeside}{\setcapwidth[r]{\@tempdimb}}{}{}{}
+\makeatother
 
 \captionsetup{
   font       = {small},
   labelfont  = {sf, bf},
   labelsep   = period,
   format     = plain,
+  indent     = 0pt,
   parskip    = 0.3\baselineskip,
 }
 \captionsetup[table]{position=top}

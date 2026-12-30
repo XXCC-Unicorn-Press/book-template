@@ -2,6 +2,22 @@
 \usepackage[english]{babel}
 \usepackage{csquotes}
 \usepackage{microtype}
+%% Palatino T1 small caps (zpltlf/sc) omit the `fl` ligature slot (029) from
+%% mt-ppl.cfg's ppl-sc-T1 table; mirror ppl-sc-T1 without 029 to avoid info logs.
+\SetProtrusion
+  [load=ppl-T1]
+  {encoding=T1, family=zpltlf, shape=sc}
+  {
+    a   = {50,50},
+    \ae = {50,  },
+    j   = {50,  },
+    l   = {  ,50},
+    p   = { 0, 0},
+    q   = { 0,  },
+    r   = {  , 0},
+    t   = {50,50},
+    y   = {50,50},
+  }
 \usepackage{xcolor}
 \usepackage{ragged2e}
 \usepackage{etoolbox}
